@@ -556,7 +556,8 @@ template("dart_io") {
         "Foundation.framework",
       ]
 
-      if (is_mac || is_ios) {
+      # Only the macOS file watcher uses CoreServices, and iOS 9 lacks it.
+      if (is_mac || (is_ios && current_cpu != "arm")) {
         frameworks += [ "CoreServices.framework" ]
       }
     }

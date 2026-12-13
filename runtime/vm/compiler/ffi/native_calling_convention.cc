@@ -235,6 +235,18 @@ class ArgumentAllocator : public ValueObject {
         return *new (zone_) NativeRegistersLocation(
             zone_, payload_type, container_type, register_1, register_2);
       }
+#if defined(TARGET_ARCH_ARM) && defined(DART_TARGET_OS_MACOS_IOS)
+      if (cpu_regs_used + 1 == CallingConventions::kNumArgRegs) {
+        // The low half goes in R3, the high half on the stack.
+        const auto& half_type = *new (zone_) NativePrimitiveType(kInt32);
+        NativeLocations& halves = *new (zone_) NativeLocations(zone_, 2);
+        halves.Add(new (zone_) NativeRegistersLocation(
+            zone_, half_type, half_type, AllocateCpuRegister()));
+        halves.Add(&AllocateStack(half_type, is_vararg));
+        return *new (zone_)
+            MultipleNativeLocations(payload_type, container_type, halves);
+      }
+#endif
     } else {
       ASSERT(payload_type.SizeInBytes() <= target::kWordSize);
       if (cpu_regs_used + 1 <= CallingConventions::kNumArgRegs) {

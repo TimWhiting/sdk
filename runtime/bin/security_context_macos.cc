@@ -23,6 +23,30 @@ namespace bin {
 
 const intptr_t SSLCertContext::kApproximateSize = sizeof(SSLCertContext);
 
+#if defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM)
+
+// 32-bit iOS no longer gets updates and still trusts roots that are known to be
+// compromised. Verify with BoringSSL and our own list of roots, as on Linux.
+void SSLCertContext::RegisterCallbacks(SSL* ssl) {}
+
+TrustEvaluateHandlerFunc SSLCertContext::GetTrustEvaluateHandler() {
+  return nullptr;
+}
+
+void SSLCertContext::TrustBuiltinRoots() {
+  if (root_certs_file() != nullptr) {
+    LoadRootCertFile(root_certs_file());
+    return;
+  }
+  if (root_certs_cache() != nullptr) {
+    LoadRootCertCache(root_certs_cache());
+    return;
+  }
+  AddCompiledInCerts();
+}
+
+#else
+
 template <typename T>
 class ScopedCFType {
  public:
@@ -312,6 +336,8 @@ void SSLCertContext::TrustBuiltinRoots() {
   }
   set_trust_builtin(true);
 }
+
+#endif  // defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM)
 
 }  // namespace bin
 }  // namespace dart

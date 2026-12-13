@@ -3,7 +3,9 @@
 // BSD-style license that can be found in the LICENSE file.
 
 #include "vm/globals.h"
-#if defined(DART_HOST_OS_MACOS) && defined(SUPPORT_TIMELINE)
+// 32-bit iOS ends at 10.3, before os_signpost existed.
+#if defined(DART_HOST_OS_MACOS) && defined(SUPPORT_TIMELINE) &&               \
+    !(defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM))
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wignored-attributes"

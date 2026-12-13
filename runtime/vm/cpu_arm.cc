@@ -8,6 +8,7 @@
 #include "vm/cpu.h"
 #include "vm/cpu_arm.h"
 
+#include "platform/utils.h"
 #include "vm/cpuinfo.h"
 
 #if !defined(TARGET_HOST_MISMATCH)
@@ -48,10 +49,19 @@
 namespace dart {
 
 DEFINE_FLAG(bool, use_neon, true, "Use neon instructions if supported");
+#if defined(DART_TARGET_OS_MACOS_IOS)
+// The A5 and A5X have no divide instruction, and iOS cannot report whether the
+// CPU has one.
+DEFINE_FLAG(bool,
+            use_integer_division,
+            false,
+            "Use integer division instruction if supported");
+#else
 DEFINE_FLAG(bool,
             use_integer_division,
             true,
             "Use integer division instruction if supported");
+#endif
 
 #if defined(TARGET_HOST_MISMATCH)
 #if defined(DART_TARGET_OS_ANDROID) || defined(DART_TARGET_OS_MACOS_IOS)
@@ -117,7 +127,7 @@ bool HostCPUFeatures::initialized_ = false;
 void HostCPUFeatures::Init() {
   // TODO(24743): Actually check the CPU features and fail if we're missing
   // something assumed in a precompiled snapshot.
-  hardware_ = "";
+  hardware_ = Utils::StrDup("");  // Freed in Cleanup.
   // When the VM is targetted to ARMv7, pretend that the CPU is ARMv7 even if
   // the CPU is actually AArch64.
   integer_division_supported_ = FLAG_use_integer_division;

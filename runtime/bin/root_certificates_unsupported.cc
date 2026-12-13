@@ -5,8 +5,9 @@
 #if !defined(DART_IO_SECURE_SOCKET_DISABLED)
 
 #include "platform/globals.h"
-#if defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_ANDROID) ||            \
-    defined(DART_IO_ROOT_CERTS_DISABLED)
+#if (defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_ANDROID) ||           \
+     defined(DART_IO_ROOT_CERTS_DISABLED)) &&                                  \
+    !(defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM))
 
 namespace dart {
 namespace bin {

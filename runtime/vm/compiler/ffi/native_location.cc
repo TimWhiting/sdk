@@ -176,6 +176,16 @@ NativeStackLocation& NativeStackLocation::Split(Zone* zone,
   }
 }
 
+NativeLocation& MultipleNativeLocations::Split(Zone* zone,
+                                               intptr_t num_parts,
+                                               intptr_t index) const {
+  ASSERT(payload_type().IsPrimitive());
+  ASSERT(num_parts == locations_.length());
+  const auto& part = *locations_[index];
+  return part.WithOtherNativeType(zone, part.payload_type(),
+                                  part.container_type());
+}
+
 intptr_t MultipleNativeLocations::StackTopInBytes() const {
   intptr_t height = 0;
   for (int i = 0; i < locations_.length(); i++) {

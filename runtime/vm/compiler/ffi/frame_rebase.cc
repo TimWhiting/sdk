@@ -11,6 +11,15 @@ namespace compiler {
 namespace ffi {
 
 const NativeLocation& FrameRebase::Rebase(const NativeLocation& loc) const {
+  if (loc.IsMultiple() && loc.payload_type().IsPrimitive()) {
+    const auto& parts = loc.AsMultiple().locations();
+    auto& rebased = *new (zone_) NativeLocations(zone_, parts.length());
+    for (intptr_t i = 0; i < parts.length(); i++) {
+      rebased.Add(&Rebase(*parts[i]));
+    }
+    return *new (zone_) MultipleNativeLocations(
+        loc.payload_type(), loc.container_type(), rebased);
+  }
   if (!loc.IsStack() || loc.AsStack().base_register() != old_base_) {
     return loc;
   }

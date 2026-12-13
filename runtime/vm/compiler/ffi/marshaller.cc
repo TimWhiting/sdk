@@ -624,6 +624,12 @@ Location CallMarshaller::LocInFfiCall(intptr_t def_index_global) const {
     return Location::RequiresStack();
   }
 
+  if (loc.IsMultiple() && loc.payload_type().IsPrimitive()) {
+    // Split between a register and the stack.
+    return Location::Pair(loc.AsMultiple().locations()[0]->AsLocation(),
+                          Location::Any());
+  }
+
   if (loc.IsMultiple()) {
     const intptr_t def_index_in_arg =
         def_index_global - FirstDefinitionIndex(arg_index);
@@ -871,7 +877,8 @@ class CallbackArgumentTranslator : public ValueObject {
             &TranslateArgument(zone, *multiple.locations().At(i)));
       }
       return *new (zone) MultipleNativeLocations(
-          multiple.payload_type().AsCompound(), multiple_locations);
+          multiple.payload_type(), multiple.container_type(),
+          multiple_locations);
     }
 
     ASSERT(arg.IsBoth());
@@ -933,6 +940,9 @@ const NativeLocation& CallbackMarshaller::NativeLocationOfNativeParameter(
     const auto& pointer_loc = loc.AsPointerToMemory().pointer_location();
     ASSERT(pointer_loc.IsStack() &&
            pointer_loc.AsStack().base_register() == SPREG);
+    return loc;
+  }
+  if (loc.payload_type().IsPrimitive()) {
     return loc;
   }
   const auto& multiple = loc.AsMultiple();
