@@ -15,7 +15,9 @@
 #include "bin/reference_counting.h"
 #include "bin/socket.h"
 
-#if defined(DART_HOST_OS_MACOS) ||                                             \
+// 32-bit iOS uses BoringSSL and built-in roots: see security_context_macos.cc.
+#if (defined(DART_HOST_OS_MACOS) &&                                            \
+     !(defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM))) ||                \
     (defined(DART_HOST_OS_WINDOWS) && !defined(DART_TARGET_OS_WINDOWS_UWP))
 #define DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION 1
 #endif
