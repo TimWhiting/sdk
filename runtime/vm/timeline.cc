@@ -154,7 +154,8 @@ static TimelineEventRecorder* CreateDefaultTimelineRecorder() {
 static TimelineEventRecorder* CreateSystraceTimelineRecorder() {
 #if defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
   return new TimelineEventSystraceRecorder();
-#elif defined(DART_HOST_OS_MACOS)
+#elif defined(DART_HOST_OS_MACOS) &&                                           \
+    !(defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM))
   return new TimelineEventMacosRecorder();
 #elif defined(DART_HOST_OS_FUCHSIA)
   return new TimelineEventFuchsiaRecorder();
@@ -1189,7 +1190,8 @@ TimelineStream::TimelineStream(const char* name,
       enabled_(static_cast<uintptr_t>(enabled))
 #endif
 {
-#if defined(DART_HOST_OS_MACOS)
+#if defined(DART_HOST_OS_MACOS) &&                                           \
+    !(defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM))
   macos_log_ = os_log_create("Dart", name);
   has_static_labels_ = has_static_labels;
 #endif

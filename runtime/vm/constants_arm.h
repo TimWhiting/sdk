@@ -727,14 +727,27 @@ class CallingConventions {
   static constexpr intptr_t kCalleeSaveCpuRegisters = kAbiPreservedCpuRegs;
 
   // Whether larger than wordsize arguments are aligned to even registers.
+  //
+  // iOS on arm32 uses the older APCS rules: 8-byte arguments have no extra
+  // alignment, and can be split between R3 and the stack.
+#if defined(DART_TARGET_OS_MACOS_IOS)
+  static constexpr AlignmentStrategy kArgumentRegisterAlignment =
+      kAlignedToWordSize;
+#else
   static constexpr AlignmentStrategy kArgumentRegisterAlignment =
       kAlignedToWordSizeAndValueSize;
+#endif
   static constexpr AlignmentStrategy kArgumentRegisterAlignmentVarArgs =
       kArgumentRegisterAlignment;
 
   // How stack arguments are aligned.
+#if defined(DART_TARGET_OS_MACOS_IOS)
+  static constexpr AlignmentStrategy kArgumentStackAlignment =
+      kAlignedToWordSize;
+#else
   static constexpr AlignmentStrategy kArgumentStackAlignment =
       kAlignedToWordSizeAndValueSize;
+#endif
   static constexpr AlignmentStrategy kArgumentStackAlignmentVarArgs =
       kArgumentStackAlignment;
 

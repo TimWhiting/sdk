@@ -436,7 +436,16 @@ class MultipleNativeLocations : public NativeLocation {
   MultipleNativeLocations(const NativeCompoundType& payload_type,
                           const NativeLocations& locations)
       : NativeLocation(payload_type, payload_type), locations_(locations) {}
+  // A primitive value that is split over multiple locations.
+  MultipleNativeLocations(const NativeType& payload_type,
+                          const NativeType& container_type,
+                          const NativeLocations& locations)
+      : NativeLocation(payload_type, container_type), locations_(locations) {}
   virtual ~MultipleNativeLocations() {}
+
+  virtual NativeLocation& Split(Zone* zone,
+                                intptr_t num_parts,
+                                intptr_t index) const;
 
   virtual bool IsMultiple() const { return true; }
 

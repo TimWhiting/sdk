@@ -223,6 +223,12 @@ bool File::Flush() {
 bool File::Lock(File::LockType lock, int64_t start, int64_t end) {
   ASSERT(handle_->fd() >= 0);
   ASSERT((end == -1) || (end > start));
+#if defined(DART_HOST_OS_IOS) && defined(HOST_ARCH_ARM)
+  // Jailbreak apps in /Applications keep their files outside a container, and
+  // iOS kills a suspended app that holds a file lock there (0xdead10cc). Each
+  // app's files are only used by its own process, so locking is not needed.
+  return true;
+#endif
   struct flock fl;
   switch (lock) {
     case File::kLockUnlock:
